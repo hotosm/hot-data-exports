@@ -81,12 +81,9 @@ def run(selected: list[jobs.Job], timeout: int) -> list[str]:
 
 
 def main() -> int:
-    # stdout is block-buffered in a pipe, so a run waiting for the lock would log nothing.
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(line_buffering=True)
-    # A container or pod stops with SIGTERM; the Ctrl+C path then stops every running job.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
-    # oex reads a config's relative paths, such as categories_file, from the working directory.
     os.chdir(jobs.REPO_ROOT)
     args = parse_args()
     settings: dict[str, object] = {}
@@ -98,7 +95,6 @@ def main() -> int:
     try:
         if args.check:
             return check(schedule, args.group)
-        # Decided under the lock, so a waiting sweep never re-exports what the holder just did.
         lock = None if args.dry_run else runner.acquire_lock(args.wait)
         if lock is None and not args.dry_run:
             print("sweep: another sweep holds the lock, refusing to overlap", file=sys.stderr)

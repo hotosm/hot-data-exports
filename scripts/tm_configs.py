@@ -33,9 +33,7 @@ TEMPLATE = REPO_ROOT / "configs" / "_tm-template.yaml"
 MAX_INTERVAL_HOURS = 24
 SANDBOX_PBF_ENV = "TM_SANDBOX_PBF"
 EXTRACT_BATCH_ENV = "TM_EXTRACT_BATCH"
-# complete_ways needs about 3 GB per extract on the planet: https://docs.osmcode.org/osmium/latest/osmium-extract.html
 DEFAULT_EXTRACT_BATCH = 6
-# TM mapping_types are 1-based indexes into this order.
 MAPPING_TYPES = ("Roads", "Buildings", "Waterways", "Landuse")
 DATE_PREFIX = re.compile(r"\d{4}-\d{2}-\d{2}")
 OSM_KEY = re.compile(r"[A-Za-z0-9_:.-]+")
@@ -145,7 +143,6 @@ def custom_select(keys: list[str]) -> list[str]:
     columns = {"id": "feature_id"}
     for key in ("name", *keys, "source"):
         alias = slugify(key)
-        # oex appends `geometry AS geom`, and DuckDB needs a leading digit quoted
         if alias and alias != "geom":
             alias = f'"{alias}"' if alias[0].isdigit() else alias
             columns.setdefault(alias, f"tags['{key}']")
@@ -174,7 +171,6 @@ def build_config(
         cfg.source.osm.engine = "planet"
         cfg.source.osm.fallback_engine = ""
         cfg.source.osm.pbf_path = str(pbf_path)
-        # oex would otherwise date this file against the published planet and download over it.
         cfg.source.osm.auto_download_planet = False
     return cfg
 

@@ -28,7 +28,6 @@ STOP_GRACE_SECONDS = 60
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 SOURCES = {"osm": OsmRunner, "overture": OvertureRunner}
 LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-# Workers start jobs from threads, and forking a threaded process can deadlock the child.
 SPAWN = multiprocessing.get_context("spawn")
 
 
@@ -69,13 +68,11 @@ def export(job: Job) -> bool:
 
 
 def _child(target: Callable[[Job], bool], job: Job) -> None:
-    # Its own process group, so a timeout also stops the tippecanoe and osmium oex starts.
     os.setpgrp()
     logging.basicConfig(format=f"{job.id} {LOG_FORMAT}", force=True)
     try:
         succeeded = target(job)
     except Exception:
-        # Any exception fails only this job; logging it here puts the reason under the job's id.
         logging.getLogger("sweep").exception("%s FAILED", job.id)
         sys.exit(1)
     sys.exit(0 if succeeded else 1)
@@ -83,10 +80,8 @@ def _child(target: Callable[[Job], bool], job: Job) -> None:
 
 def _signal(process: BaseProcess, sig: int) -> None:
     if process.pid is not None:
-        # The group is already gone once every process in it has exited.
         with contextlib.suppress(ProcessLookupError):
             os.killpg(process.pid, sig)
-    # A job that just started may not have made its group yet.
     if process.exitcode is None:
         (process.terminate if sig == signal.SIGTERM else process.kill)()
 
@@ -122,12 +117,10 @@ class Runner:
         try:
             results = list(pool.map(self.run_one, batch))
         except KeyboardInterrupt:
-            # Jobs run in their own process groups, so Ctrl+C reaches only the sweep.
             pool.shutdown(wait=False, cancel_futures=True)
             with self._lock:
                 self._stopping.set()
                 running = list(self._running)
-            # A second Ctrl+C must not cut the stop short and leave a job running.
             previous = {sig: signal.signal(sig, signal.SIG_IGN) for sig in STOP_SIGNALS}
             try:
                 stop(running)
@@ -153,7 +146,6 @@ class Runner:
         try:
             process.join(self.timeout)
             if self._stopping.is_set():
-                # run() is stopping it; waiting here too keeps the exit code from racing.
                 process.join()
                 print(f"{job.id} STOPPED", file=sys.stderr)
                 return job.id

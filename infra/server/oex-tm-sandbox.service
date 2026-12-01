@@ -1,0 +1,21 @@
+[Unit]
+Description=HOT data exports, Tasking Manager sandbox projects
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStartPre=/usr/bin/podman run --rm --init --replace --name oex-tm-sandbox --pull=newer --env-file /etc/hot-data-exports.env \
+    --volume /mnt/disk/hot-data-exports:/data \
+    --volume /mnt/disk/hot-data-exports/configs/tasking_manager_sandbox:/app/configs/tasking_manager_sandbox \
+    --memory 26g --memory-swap 26g --entrypoint /app/.venv/bin/python \
+    ghcr.io/hotosm/hot-data-exports:main /app/scripts/tm_configs.py --sandbox --extract
+ExecStart=/usr/bin/podman run --rm --init --replace --name oex-tm-sandbox --env-file /etc/hot-data-exports.env \
+    --volume /mnt/disk/hot-data-exports:/data \
+    --volume /mnt/disk/hot-data-exports/configs/tasking_manager_sandbox:/app/configs/tasking_manager_sandbox \
+    --memory 26g --memory-swap 26g \
+    ghcr.io/hotosm/hot-data-exports:main --group tasking_manager_sandbox --frequency "as needed" --wait
+SuccessExitStatus=130
+ExecStop=/usr/bin/podman stop --ignore --time 90 oex-tm-sandbox
+TimeoutStartSec=2h
+TimeoutStopSec=120

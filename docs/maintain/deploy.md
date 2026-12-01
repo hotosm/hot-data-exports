@@ -7,6 +7,7 @@ A push to `main` that changes the configs or the code publishes the image
 |---|---|
 | `sweep.py --due --wait` | daily |
 | `sweep.py --group events --due` | every 5 minutes |
+| `tm_configs.py --sandbox --extract`, then `sweep.py --group tasking_manager_sandbox --frequency "as needed" --wait` | daily |
 
 Each run needs the variables in
 [`.env.example`](https://github.com/hotosm/hot-data-exports/blob/main/.env.example) and a disk at
@@ -16,13 +17,14 @@ another using `/data` with `--wait`, or exits 3 without it. Give each S3 bucket 
 ## One machine
 
 1. Install podman, and write the variables to `/etc/hot-data-exports.env` as `NAME=value`
-   lines, readable only by root.
-2. Copy `infra/server/*` to `/etc/systemd/system/`, set the data folder and memory cap in both
-   services, and start the timers:
+   lines, readable only by root. Set `TM_SANDBOX_PBF` for the sandbox run.
+2. Copy `infra/server/*` to `/etc/systemd/system/`, and set the data folder and memory cap in
+   each service.
+3. Create `configs/tasking_manager_sandbox` in the data folder, and start the timers:
 
     ```bash
     sudo systemctl daemon-reload
-    sudo systemctl enable --now oex-daily.timer oex-watch.timer
+    sudo systemctl enable --now oex-daily.timer oex-watch.timer oex-tm-sandbox.timer
     ```
 
 Read a job's log with `journalctl -u oex-daily -u oex-watch -g 'normal/ZWE'`.

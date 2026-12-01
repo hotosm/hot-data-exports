@@ -35,7 +35,6 @@ select = ["E", "F", "I", "B", "UP"]
 pythonpath = ["scripts"]
 
 [tool.ty.environment]
-# The scripts import one another by module name, as pytest's pythonpath does for the tests.
 extra-paths = ["scripts"]
 
 [tool.commitizen]

@@ -1,0 +1,9 @@
+[Unit]
+Description=HOT data exports, Tasking Manager sandbox projects daily at 06:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

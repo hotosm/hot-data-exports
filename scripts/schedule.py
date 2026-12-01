@@ -79,7 +79,6 @@ def folder_candidates(name: str, group: dict) -> list[Candidate]:
         raise ScheduleError(f"group {name!r}: {folder} is not a directory")
     overrides = group.get("overrides") or {}
     candidates = []
-    # A leading underscore marks a partial included by another config, not a job.
     for config in sorted(folder.glob("[!_]*.yaml")):
         problem = None
         try:
@@ -180,7 +179,6 @@ class Schedule:
                 try:
                     made, reason = self._jobs(name, group, candidate, workers, memory_gb)
                 except (ScheduleError, yaml.YAMLError, OmegaConfBaseException) as error:
-                    # One broken file in a folder must not stop every other export.
                     if candidate.config is None:
                         raise ScheduleError(f"{label}: {error}") from error
                     broken.append(f"{label}: {error}")
@@ -212,7 +210,6 @@ class Schedule:
             config = country_config(candidate.label, attributes["frequency"], memory_gb)
         elif "base" in group:
             merged = merge_event(candidate.config, jobs.REPO_ROOT / group["base"])
-            # oex publishes the frequency to HDX; without one it would advertise its own default.
             merged.setdefault("frequency", group.get("frequency"))
             config = jobs.write_merged(f"{name}/{candidate.config.name}", merged)
         else:

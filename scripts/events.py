@@ -19,7 +19,6 @@ PLACEHOLDER = "CHANGE_ME"
 CLOSE_COMMAND = "metadata"
 CLOSED_FILE = "closed.json"
 EVENT_STEM = re.compile(r"[A-Za-z0-9-]+")
-# CKAN package names are 2 to 100 characters: https://docs.ckan.org/en/latest/api/index.html
 HDX_NAME_LIMIT = 100
 
 
@@ -55,7 +54,6 @@ def merge_event(config: Path, base: Path) -> DictConfig:
         DictConfig,
         OmegaConf.merge(base_config, OmegaConf.create(event_names(config.stem, combine)), event),
     )
-    # The schedule reads `expires`; oex has no such setting and refuses unknown keys.
     merged.pop("expires", None)
     return merged
 
@@ -69,7 +67,6 @@ def closed_key(cfg: RootConfig) -> str | None:
 def ever_published(cfg: RootConfig, config: Path, store: S3CatalogStore) -> bool:
     """Whether any of the event's layers reached HDX, read from its dated STAC Items."""
     if not writes_items(cfg):
-        # Undated Items cannot tell; the close runs and fails loudly if HDX lacks the dataset.
         return True
     return any(
         (store.read(published_item_key(cfg, category, source))[0] or {})

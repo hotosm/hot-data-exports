@@ -1,5 +1,4 @@
 set shell := ["bash", "-uc"]
-# Keeps a quoted value such as --frequency "as needed" one argument.
 set positional-arguments
 
 default:

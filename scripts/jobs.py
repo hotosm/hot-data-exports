@@ -68,7 +68,6 @@ def write_merged(name: str, config: DictConfig | ListConfig) -> Path:
     """Writes a merged config under WORK_DIR/merged with interpolations, so no secret lands."""
     target = WORK_DIR / "merged" / name
     target.parent.mkdir(parents=True, exist_ok=True)
-    # Replaced whole, so a job loading it while another sweep resolves never reads half a file.
     handle, staged = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.")
     with os.fdopen(handle, "w", encoding="utf-8") as stream:
         stream.write(OmegaConf.to_yaml(config, resolve=False))
