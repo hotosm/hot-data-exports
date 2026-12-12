@@ -120,7 +120,15 @@ def custom_categories(custom_types: object) -> list[dict]:
         taken.add(slug)
         select = custom_select([*tag_filter, *attributes])
         categories.append(
-            {"name": name, "osm": {"enabled": True, "filter": tag_filter, "select": select}}
+            {
+                "name": name,
+                "osm": {
+                    "enabled": True,
+                    "filter": tag_filter,
+                    "select": select,
+                    "other_tags": True,
+                },
+            }
         )
     return categories
 

@@ -938,7 +938,7 @@ docs = [
 requires-dist = [
     { name = "botocore", specifier = ">=1.43.9" },
     { name = "hdx-python-api", specifier = ">=6.6.7" },
-    { name = "oex", specifier = ">=0.4.36" },
+    { name = "oex", specifier = ">=0.4.37" },
     { name = "omegaconf", specifier = ">=2.3.0" },
     { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "quackosm", git = "https://github.com/kshitijrajsharma/quackosm?rev=edb08ddfd98defda5fae51976fb317cc7deef6df" },
@@ -1367,7 +1367,7 @@ wheels = [
 
 [[package]]
 name = "oex"
-version = "0.4.36"
+version = "0.4.37"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "antimeridian" },
@@ -1389,9 +1389,9 @@ dependencies = [
     { name = "unidecode" },
     { name = "universal-pathlib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/06/c3/99ab905c5c702352b440ed4470fb45a1b2d38c3d1f103f15acdc0b6b1b27/oex-0.4.36.tar.gz", hash = "sha256:7d23191a2e13e9d092cea7bdeb09c1edfb76de727e56c8ccf26a2e61456e64e9", size = 270041, upload-time = "2026-11-23T12:21:10.977Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/12/5a/14e44c9920be7a9151b802e01071a8c5d35839f891130266c117285496e3/oex-0.4.37.tar.gz", hash = "sha256:49e63fd4b2553d5e7d26df759d65592b4ff4ba289bcdd7e98311ae02d30f927c", size = 271350, upload-time = "2026-12-12T10:00:30.838Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/74/e9/701af0954efa7610766032e33c4d9feb9b572f9015e8f10c5f163b7c856e/oex-0.4.36-py3-none-any.whl", hash = "sha256:e18ce5d5fb5822fb725a34a5591fb995f378343641584340b15d03522f7bdf13", size = 165338, upload-time = "2026-11-23T12:21:09.86Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/ac/ae0a1662b45ebde3c3ccca1fd4566b0a84f57af8a0b671b079e802d76311/oex-0.4.37-py3-none-any.whl", hash = "sha256:5d3c0fea1f1a5971258e9129261cf7ed6ccefaf91adf23a38f2ec08b1eeb0e8c", size = 165918, upload-time = "2026-12-12T10:00:29.487Z" },
 ]
 
 [[package]]

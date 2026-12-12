@@ -54,13 +54,14 @@ categories:
   - name: Buildings
     osm:
       enabled: true
+      other_tags: true
       filter: {building: true}
       select:
         - feature_id AS id
         - tags['name'] AS name
         - tags['building'] AS building
         - tags['building:levels'] AS building_levels
-        - tags['building:materials'] AS building_materials
+        - tags['building:material'] AS building_materials
         - tags['addr:full'] AS addr_full
         - tags['addr:housenumber'] AS addr_housenumber
         - tags['addr:street'] AS addr_street
@@ -71,6 +72,7 @@ categories:
   - name: Roads
     osm:
       enabled: true
+      other_tags: true
       filter: {highway: true}
       select:
         - feature_id AS id
@@ -90,6 +92,7 @@ categories:
   - name: Waterways
     osm:
       enabled: true
+      other_tags: true
       filter:
         waterway: true
         water: true
@@ -111,6 +114,7 @@ categories:
   - name: Landuse
     osm:
       enabled: true
+      other_tags: true
       filter: {landuse: true}
       select:
         - feature_id AS id

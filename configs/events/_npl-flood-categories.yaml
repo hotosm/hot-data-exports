@@ -35,7 +35,7 @@ categories:
         - &status "CASE WHEN len(list_filter(map_keys(tags), lambda k: starts_with(k, 'destroyed:'))) > 0 THEN 'Destroyed' WHEN len(list_filter(map_keys(tags), lambda k: starts_with(k, 'damaged:'))) > 0 OR tags['damage:building'] IS NOT NULL THEN 'Damaged' ELSE 'Standing' END AS status"
         - "coalesce(tags['building'], tags['destroyed:building'], tags['damaged:building'], tags['damage:building']) AS building"
         - tags['building:levels'] AS building_levels
-        - tags['building:materials'] AS building_materials
+        - tags['building:material'] AS building_materials
         - tags['was:building:levels'] AS was_building_levels
         - tags['damage:type'] AS damage_type
         - tags['end_date'] AS end_date

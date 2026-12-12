@@ -134,6 +134,23 @@ def test_custom_columns_run_in_duckdb():
     assert columns == ["id", "name", "4wd_only", "natural", "source", "geom"]
 
 
+def test_buildings_export_reads_the_singular_building_material_key():
+    import duckdb
+    from oex.sql import build_select_clause
+
+    [buildings] = [c for c in TEMPLATE.categories if c.name == "Buildings"]
+    con = duckdb.connect()
+    con.execute(
+        "CREATE TABLE src AS SELECT 1 AS feature_id, "
+        "MAP {'building': 'house', 'building:material': 'brick'} AS tags, 1 AS geometry"
+    )
+    select = build_select_clause(list(buildings.osm.select))
+    [(material,)] = con.execute(
+        f"SELECT building_materials FROM (SELECT {select} FROM src)"
+    ).fetchall()
+    assert material == "brick"
+
+
 @pytest.mark.parametrize(
     "custom",
     [
@@ -195,6 +212,19 @@ def test_a_custom_type_loads_as_an_oex_category(tmp_path):
     cfg = load_config(tmp_path / "1.yaml")
     assert [c.name for c in cfg.categories] == ["Buildings", "Seagrass"]
     assert cfg.categories[-1].osm.filter == {"seamark:type": ["seagrass"]}
+
+
+def test_generated_configs_enable_other_tags_on_every_category(tmp_path):
+    project = build(1, mapping_types=(1, 2, 3, 4), custom=[SEAGRASS])
+    tm_configs.sync(tmp_path, {"1.yaml": project}, dry_run=False)
+    cfg = load_config(tmp_path / "1.yaml")
+    assert {c.name: c.osm.other_tags for c in cfg.categories} == {
+        "Roads": True,
+        "Buildings": True,
+        "Waterways": True,
+        "Landuse": True,
+        "Seagrass": True,
+    }
 
 
 def pbf_path(cfg) -> str:
