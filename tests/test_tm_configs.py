@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 from typing import cast
@@ -197,6 +198,15 @@ def test_a_project_with_only_custom_types_is_generated(tmp_path, monkeypatch):
     assert [c.name for c in OmegaConf.load(tmp_path / "1.yaml").categories] == ["Seagrass"]
 
 
+def test_the_seagrass_template_exports_a_project_mapped_as_other(tmp_path, monkeypatch):
+    argv = ["tm_configs", "--out", str(tmp_path), "--template", str(SEAGRASS_PATH)]
+    monkeypatch.setattr("sys.argv", [*argv, "--project", "1"])
+    monkeypatch.setattr(tm_configs, "fetch_project", lambda _: feature(1, ["OTHER"]))
+    assert tm_configs.main() == 0
+    cfg = load_config(tmp_path / "1.yaml")
+    assert [(c.name, c.osm.other_tags) for c in cfg.categories] == [("Seagrass", True)]
+
+
 def test_a_caller_supplied_template_ignores_custom_types():
     cfg = tm_configs.build_config(TEMPLATE, feature(1, [2], custom=[SEAGRASS]), None, True)
     assert "Seagrass" not in [c.name for c in cfg.categories]
@@ -280,6 +290,23 @@ def test_an_interval_beyond_the_api_cap_is_rejected_before_the_api_is_called(mon
     with pytest.raises(SystemExit) as exit_info:
         tm_configs.main()
     assert exit_info.value.code == 2
+
+
+@pytest.mark.parametrize(("token", "sent"), [("Token abc=", "Token abc="), (None, None)])
+def test_the_tasking_manager_token_is_sent_only_when_set(monkeypatch, token, sent):
+    requests = []
+
+    def urlopen(request, timeout):
+        requests.append(request)
+        return io.BytesIO(b"{}")
+
+    if token:
+        monkeypatch.setenv(tm_configs.TM_TOKEN_ENV, token)
+    else:
+        monkeypatch.delenv(tm_configs.TM_TOKEN_ENV, raising=False)
+    monkeypatch.setattr(tm_configs.urllib.request, "urlopen", urlopen)
+    tm_configs.fetch_json("https://tm.example/api/v2/projects/1/")
+    assert requests[0].get_header("Authorization") == sent
 
 
 def test_sync_writes_new_configs(tmp_path):

@@ -28,6 +28,7 @@ from upath import UPath
 
 TM_API = os.environ.get("TM_API") or "https://tasking-manager-production-api.hotosm.org/api/v2"
 TM_TIMEOUT_SECONDS = 60
+TM_TOKEN_ENV = "TASKING_MANAGER_API_KEY"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = REPO_ROOT / "configs" / "_tm-template.yaml"
 MAX_INTERVAL_HOURS = 24
@@ -44,7 +45,10 @@ class TaskingManagerError(Exception):
 
 
 def fetch_json(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"accept": "application/json"})
+    headers = {"accept": "application/json"}
+    if token := os.environ.get(TM_TOKEN_ENV):
+        headers["Authorization"] = token
+    request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=TM_TIMEOUT_SECONDS) as response:
             return json.load(response)
@@ -367,7 +371,11 @@ def main() -> int:
         kept = []
         for feature in features:
             props = feature["properties"]
-            if category_names(props.get("mapping_types")) or props.get("custom_mapping_types"):
+            if (
+                args.template != TEMPLATE
+                or category_names(props.get("mapping_types"))
+                or props.get("custom_mapping_types")
+            ):
                 kept.append(feature)
             else:
                 print(f"skip project {props['project_id']}: no supported mapping type")

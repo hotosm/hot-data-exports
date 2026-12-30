@@ -51,6 +51,7 @@ categories:
   - name: Seagrass
     osm:
       enabled: true
+      other_tags: true
       filter:
         seamark:type: [seagrass]
       select:
