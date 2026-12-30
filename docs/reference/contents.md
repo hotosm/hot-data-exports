@@ -37,7 +37,9 @@ The exact tag filters and columns of each layer are defined in
 Each dataset also has:
 
 - a **report page** (`..._report.html`) with a map, the attributes, how complete each one
-  is, and the administrative areas covered;
+  is, when the features were last edited (from
+  [HeiGIT](https://giscience.github.io/oqapi-jupyter-book/en/currentness)), and the
+  administrative areas covered;
 - a **STAC collection** (`..._osm_metadata.json`) describing the layer, which links to the
   item holding the files.
 

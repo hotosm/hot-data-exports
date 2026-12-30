@@ -17,6 +17,7 @@ output:
   report:
     enabled: true
     related_datasets: true
+    recency: true
     theme:
       accent_color: "#cc2936"
       map_popup_color: "#cc2936"
